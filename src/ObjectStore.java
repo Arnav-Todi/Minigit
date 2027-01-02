@@ -1,26 +1,52 @@
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
-/** Owner: Pranay. Saves contents under .minigit/objects, named by SHA-1 hash. */
 public class ObjectStore {
-    private final Path repo; // the .minigit folder
+    private final Path objectsFolder;
 
     public ObjectStore(Path repo) {
-        this.repo = repo;
+        this.objectsFolder = repo.resolve("objects");
     }
 
-    /** Returns the SHA-1 hash of the data. Saves nothing. */
     public String hash(byte[] data) {
-        throw new UnsupportedOperationException("TODO: Pranay");
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            byte[] result = digest.digest(data);
+
+            String text = "";
+            for (byte b : result) {
+                text = text + String.format("%02x", b);
+            }
+            return text;
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-1 is not available");
+        }
     }
 
-    /** Saves the data and returns its hash. */
-    public String save(byte[] data) throws IOException {
-        throw new UnsupportedOperationException("TODO: Pranay");
+    public String save(byte[] data) {
+        String name = hash(data);
+        Path file = objectsFolder.resolve(name);
+
+        try {
+            Files.createDirectories(objectsFolder);
+            if (!Files.exists(file)) {
+                Files.write(file, data);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Could not save object " + name);
+        }
+        return name;
     }
 
-    /** Returns the data saved under this hash. */
-    public byte[] read(String hash) throws IOException {
-        throw new UnsupportedOperationException("TODO: Pranay");
+    public byte[] read(String hash) {
+        try {
+            return Files.readAllBytes(objectsFolder.resolve(hash));
+        } catch (IOException e) {
+            throw new RuntimeException("Could not read object " + hash);
+        }
     }
 }
