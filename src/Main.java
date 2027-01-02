@@ -6,6 +6,8 @@ public class Main {
         CommandParser parser = new CommandParser();
         Path repo = Path.of(".minigit");
         parser.register("branch", new BranchCommand(repo, new BranchManager(repo)));
+        parser.register("init", new InitCommand());
+        parser.register("add", new AddCommand());
         parser.run(args);
     }
 }
